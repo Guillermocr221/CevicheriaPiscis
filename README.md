@@ -1,108 +1,65 @@
-# APP WEB CEVICHERIA PISCIS
+<p align="center">
+  <img src="public/build/img/piscis-logo2.png" alt="Logo de Piscis Restaurante Cebichería" width="320">
+</p>
 
-Manual de ejecucion de la app web de manera local con PHP apache y conectado a AWS mysql.
+# Cevichería Piscis: carta digital y pedidos por WhatsApp
 
-## Tabla de Contenidos
+Aplicación web para la cevichería Piscis. El cliente revisa la carta, personaliza sus platos, arma su pedido y lo envía por WhatsApp al restaurante, sin crear una cuenta.
 
-- [Inicio](#inicio)
-- [Requisitos](#requisitos)
-- [Instalación](#instalación)
-- [Uso](#uso)
-- [Contribuir](#contribuir)
-- [Licencia](#licencia)
+Proyecto académico desarrollado en equipo entre octubre de 2023 y febrero de 2024.
 
-## Inicio
+## Funcionalidades
 
-Este proyecto utiliza PHP8 del lado del servidor para poder conectar a una DB alojada en AWS, asimismo para poder visualizar las tabla y dbs correspondientes al endpoint de AWS sera necesario MYSQL workbench o algun otro entorno grafico de MySQL.
+- **Carta por categorías:** platos (Entradas, Perú, Kids y Autor) y bebidas (Bar, Infusiones, Refrescantes y Cervezas), con paginación.
+- **Recomendaciones:** sugiere bebidas mientras se ven los platos, y platos mientras se ven las bebidas.
+- **Platos personalizables:** permite agregar extras como ají, limón, cancha o chifles, y el precio se actualiza al momento.
+- **Carrito de compras:** muestra cantidades y total, y conserva el pedido aunque se recargue la página.
+- **Pedido por WhatsApp:** reúne los datos de entrega y el método de pago, y abre el chat con el mensaje ya redactado.
+- **Diseño adaptable:** se ajusta a celular, tablet y escritorio, con animaciones al navegar.
 
-## Requisitos
+## Tecnologías
 
-- [Apache](#Apache)
-- [VisualC++](#VisualC++)
-- [PHP8](#PHP8)
-- [Gist](#Gist)
-- [MYSQL](#MYSQL)
-- [Composer](#Composer)
+| Área | Herramientas |
+| --- | --- |
+| Frontend | HTML, CSS y JavaScript, sin frameworks |
+| Backend | PHP 8 con arquitectura MVC y router propios |
+| Base de datos | MySQL en AWS RDS |
+| Librerías | SweetAlert2, Font Awesome, phpdotenv |
 
-## Instalación
+## Cómo funciona
 
-## Apache
-- Descargar apache del siguiente link: https://www.apachelounge.com/download/
-- Una vez descargado el zip, extraer el archivo "Apache24" y pegar en disco C.
-- Renombrar carpeta como "apache".
-- Buscar en la carpeta el archivo "httpd.conf" y abrir con VScode para editarlo
-- Linea 37: cambiar la direccion del SRVROOT a "c:/apache".
-- Linea 227: Descomentar ServerName y cambiar el "www.example.com:80" por "localhost".
-- Guardar.
-- Nota: para que funcione apache debes instalar tambien VisualC++
-- Para comprobar si funciona apache
-    - En powershell, ubicarse en la carpeta de apache: cd C:\apache\bin
-    - Ejecutar httpd.exe
-    - En navegador, escribir "localhost"
-    - De estar todo correcto, aparecera en ventana el mensaje "It works"
-    - En la carpeta de apache, carpeta htdocs, se unica el archivo index.html de donde se obtiene este mensaje.
-- Para no tener que ejecutar apache desde powershell siempre que lo necesitemos, lo instalaremos como servicio.
-    - En powershell, ubicarse en apache\bin: cd C:\apache\bin
-    - Escribir: .\httpd.exe -k install 
-    - Se instalara el servicio
-    - En "Servicios"(buscar en menu inicio xd) podras ubicar Apache2.4, que puedes iniciar y detener. 
-    
-## VisualC++
-Descargar el ejecutable en: 
-https://learn.microsoft.com/es-es/cpp/windows/latest-supported-vc-redist?view=msvc-170
+Los productos se guardan en MySQL. El backend en PHP los entrega en formato JSON desde `/api/productos`, y JavaScript construye la carta y maneja el carrito en el navegador. Al confirmar, el pedido se convierte en un mensaje de WhatsApp.
 
-## PHP8
-- En https://www.php.net/  dirigirse a Download, luego "Windows downloads", en el recuadro de Thread Safe descargar el Zip.
-- Extraer todo en C:\php
-- Buscar en la carpeta C:\apache el archivo "httpd.conf" y abrir con VScode para editarlo. Ubicarse al final del archivo y pegar el Module de Gist(3 lineas de codigo).
-- En la carpeta php, unicar el archivo php.ini-production, copiar y pegar el archivo(en la misma carpeta), renombrarlo a "php.ini". Este archivo permite configurar extensiones php.
-- Abrir el php.ini
-    - Buscar "post_max_size" y cambiar el valor a 20M .
-    - Buscar "upload_max_filesize" y cambiar el valor a 20M .
-    - Buscar ";extension", lineas 917 en adelante, estar comentadas varias extensiones, ubicar "extension=mysqli" y descomentar(quitar el ";"). 
-- Agregar la carpeta C:\php al path del sistema.
-- Escribir en consola "php -v".
+## Ejecutar en local
 
-- Al hacer cambios en el .conf de apache, es necesario reiniciar el servidor, desde servicios reiniciar Apache2.4
+Necesitas PHP 8 con la extensión `mysqli`, Composer y una base de datos MySQL.
 
-## Gist
-- Modulo de Gist para correr php con Apache:
-https://gist.github.com/codigoconjuan/deeb683d13e08c75111b83b625a8e3c9
+1. Clona el repositorio e instala las dependencias:
 
-## MYSQL
-- https://dev.mysql.com/downloads/mysql/ 
-- En version NO elegir la innovation.
-- Click en El recommended Download. 
-- Descargar el MSI installer.(el mas pesado incluye el paquete completo)
-- Al darle download, en la siguiente pestaña clickear en "No thanks, just start my download."
-- Al ejecutar el instalador, elegir el Setup type "Developer Default". De no ubicarse, elegir "Full".
-- Next -> Execute
-- Luego pedira configurar, no modificar nada y seguir dando next hasta ubicarse en Account and Roles. Escribir usuario y contraseña, ejemplo: ('root', 'password')
-- Next -> Execute
-- Seguir next hasta ubicarse en Connect to Server, pedira usuario y contraseña(que se registro antes)
-- Next -> Execute
-- Next -> finish.
-- Se abrira Workbench, ya puedes usar MySQL
-- Asimismo, en Servicios, se creo el servicio MySQL80. (recomendado darle arranque manual, no automatico)
-- Para conectarse a la DB AWS del proyecto, en Workbench, en MySQL Connections en el signo "+", Elegir un nombre que desees, en parameter
-    - Hostname: piscis-web.cuyhndew5rmv.us-east-2.rds.amazonaws.com
-    - Port: 3306
-    - Username:  admin
-    - Password -> Store in Vault : 123Ojalajale
-- Testear
-- Darle Ok
+   ```bash
+   git clone https://github.com/Guillermocr221/CevicheriaPiscis.git
+   cd CevicheriaPiscis
+   composer install
+   ```
 
-## Composer
-Equivalente a npm pero para PHP.
-- https://getcomposer.org/download/
-- Descargar el setup.exe 
-- Ubicar el archivo php cuando lo solicite.
-- En powershell :  composer -v
+2. Crea una tabla `PRODUCTO` con las columnas `ID`, `NOMBRE`, `DESCRIPCION`, `PRECIO`, `CATEGORIA` y `LINKIMAGEN`, y registra al menos un producto por categoría (1 a 4 para platos, 6 a 9 para bebidas).
 
+3. Crea el archivo `includes/.env` con los datos de tu base de datos:
 
-## Ejecucion de la app web
-- Ahora, tras clonar el repositorio , abrirlo con VSCODE.
-- Abrir la terminal, y ubicarse en al carpeta public: "cd public"
-- Escribir el comando: "php -S localhost:3000" Esto arrancara el servidor, la misma consola te deja el link, ctrl + click para acceder. Se abrira la ventana con la pagina cargada.
-(De no ubicarse la carpeta Vendor, en consola escribir "composer install", esto tomara las dependencias y el autoload ubicadas en composer.json)
-(Crear el archivo con nombre ".env" en la carpeta includes, y ahi poner las credenciales de la conexion a la base de datos)
+   ```env
+   DB_HOST=localhost
+   DB_USER=tu_usuario
+   DB_PASS=tu_contraseña
+   DB_NAME=tu_base_de_datos
+   ```
+
+4. Inicia el servidor y abre <http://localhost:3000>:
+
+   ```bash
+   php -d display_errors=0 -S localhost:3000 -t public
+   ```
+
+## Autores
+
+- [Guillermocr221](https://github.com/Guillermocr221)
+- GiovanniAriass
