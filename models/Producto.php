@@ -2,6 +2,7 @@
 
 namespace Model;
 
+#[\AllowDynamicProperties] // las propiedades se crean segun las columnas de la tabla
 class Producto{
 
     //Base de datos

@@ -1114,7 +1114,7 @@ function construirMensajeWhatsApp(orden, info) {
         }
     });
     // Calcula el total de la orden
-    const total = orden.reduce((acc, plato) => acc + parseFloat(plato.precio), 0);
+    const total = orden.reduce((acc, plato) => acc + parseFloat(plato.precio) * plato.cantidad, 0);
 
     mensaje += `\nTotal: ${total.toFixed(2)}`; // Muestra el total en el mensaje
     mensaje += `\nDatos Para Envio:`

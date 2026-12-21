@@ -56,7 +56,7 @@ Necesitas PHP 8 con la extensión `mysqli`, Composer y una base de datos MySQL.
 4. Inicia el servidor y abre <http://localhost:3000>:
 
    ```bash
-   php -d display_errors=0 -S localhost:3000 -t public
+   php -S localhost:3000 -t public
    ```
 
 ## Autores
