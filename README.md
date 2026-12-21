@@ -65,4 +65,3 @@ Necesitas PHP 8 con la extensión `mysqli` activada en `php.ini`, Composer y MyS
 ## Autores
 
 - [Guillermocr221](https://github.com/Guillermocr221)
-- GiovanniAriass
