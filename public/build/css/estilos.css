@@ -10,6 +10,11 @@
 }
 body{
   position: relative;
+  font-family: Calibri, 'Segoe UI', sans-serif;
+}
+.error-carta{
+  margin: 2rem;
+  text-align: center;
 }
 #pantalla-carga {
     position: fixed;

@@ -16,6 +16,7 @@ class Router {
         $urlActual = $_SERVER['PATH_INFO'] ?? '/';
 
         $metodo = $_SERVER['REQUEST_METHOD'];
+        $fn = null;
 
         if($metodo == 'GET'){
             $fn = $this->rutasGET[$urlActual] ?? null;
@@ -26,7 +27,8 @@ class Router {
             call_user_func($fn, $this);
 
         }else{
-            echo " Pagina no encontrada";
+            http_response_code(404);
+            echo '<h1>Página no encontrada</h1><a href="/">Volver a la carta</a>';
         }
     }
 

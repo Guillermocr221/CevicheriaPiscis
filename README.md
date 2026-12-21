@@ -8,6 +8,12 @@ Aplicación web para la cevichería Piscis. El cliente revisa la carta, personal
 
 Proyecto académico desarrollado en equipo entre octubre de 2023 y febrero de 2024.
 
+## Vista previa
+
+| Carta | Carrito |
+| --- | --- |
+| ![Carta de platos con bebidas recomendadas](docs/carta.png) | ![Carrito con el detalle y el total del pedido](docs/carrito.png) |
+
 ## Funcionalidades
 
 - **Carta por categorías:** platos (Entradas, Perú, Kids y Autor) y bebidas (Bar, Infusiones, Refrescantes y Cervezas), con paginación.
@@ -32,7 +38,7 @@ Los productos se guardan en MySQL. El backend en PHP los entrega en formato JSON
 
 ## Ejecutar en local
 
-Necesitas PHP 8 con la extensión `mysqli`, Composer y una base de datos MySQL.
+Necesitas PHP 8 con la extensión `mysqli` activada en `php.ini`, Composer y MySQL.
 
 1. Clona el repositorio e instala las dependencias:
 
@@ -42,16 +48,13 @@ Necesitas PHP 8 con la extensión `mysqli`, Composer y una base de datos MySQL.
    composer install
    ```
 
-2. Crea una tabla `PRODUCTO` con las columnas `ID`, `NOMBRE`, `DESCRIPCION`, `PRECIO`, `CATEGORIA` y `LINKIMAGEN`, y registra al menos un producto por categoría (1 a 4 para platos, 6 a 9 para bebidas).
+2. Importa la base de datos de ejemplo:
 
-3. Crea el archivo `includes/.env` con los datos de tu base de datos:
-
-   ```env
-   DB_HOST=localhost
-   DB_USER=tu_usuario
-   DB_PASS=tu_contraseña
-   DB_NAME=tu_base_de_datos
+   ```bash
+   mysql -u tu_usuario -p -e "source database/piscis.sql"
    ```
+
+3. Copia `includes/.env.example` como `includes/.env` y completa tus datos de conexión.
 
 4. Inicia el servidor y abre <http://localhost:3000>:
 

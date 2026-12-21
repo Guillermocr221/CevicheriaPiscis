@@ -282,16 +282,6 @@ p.nav-active::before{
     content: 'S/. ';
     
 }
-.precio::after{
-    content: '.00';
-    font-size: .9rem;
-    font-family: 'Inter';
-}
-@media only screen and (max-width: 375px) {
-    .precio::after{
-        content: '';
-    }
-}
 
 /*? -----------NAV DE CARTA-------------- */
 

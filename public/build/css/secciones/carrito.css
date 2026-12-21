@@ -192,11 +192,6 @@
     color: black;
     font-size: .8rem;
 }
-.precioTotal::after{
-    content: '.00 ';
-    color: black;
-    font-size: .8rem;
-}
 .area-whatsapp{
     background-color: #B0D0DE ;
     height: 60%;

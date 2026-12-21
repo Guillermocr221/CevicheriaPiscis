@@ -2,34 +2,22 @@
 
 function conectarDb(): mysqli
 {
-    $db = new mysqli(
-        $_ENV['DB_HOST'],
-        $_ENV['DB_USER'], 
-        $_ENV['DB_PASS'],
-        $_ENV['DB_NAME']
-    );
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-    $db->set_charset('utf8');
-
-    if (!$db) {
-        echo "Error: No se pudo conectar a MySQL.";
-        echo "errno de depuración: " . mysqli_connect_errno();
-        echo "error de depuración: " . mysqli_connect_error();
-        exit;
+    try {
+        $db = new mysqli(
+            $_ENV['DB_HOST'],
+            $_ENV['DB_USER'],
+            $_ENV['DB_PASS'],
+            $_ENV['DB_NAME']
+        );
+        $db->set_charset('utf8mb4');
+    } catch (mysqli_sql_exception $e) {
+        // El detalle queda en el log y no se muestra al visitante
+        error_log($e->getMessage());
+        http_response_code(503);
+        exit('Servicio no disponible. Inténtalo de nuevo en unos minutos.');
     }
-    // else{
-    //     echo "Conexion a DB Amazon exitosa";
-    // }
 
     return $db;
 }
-
-// $query = "SELECT * from Para_Pruebas_Con_RDS.producto" ;
-
-// $producto = $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
-
-
-// echo "<pre>";
-// var_dump($producto);
-// echo "</pre>";
-

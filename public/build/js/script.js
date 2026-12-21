@@ -30,54 +30,101 @@ for(const link of links){
 }
 
 async function consultarAPI(){
-    try {
-        const url = '/api/productos';
-        const resultado = await fetch(url);
-        const JsonDePlatos = await resultado.json();
-
-        //?Ejemplos para en caso de compartir localmente desde VSCode.
-        // const JsonDePlatos = [
-        //     {ID:"1", DESCRIPCION:"Concentrado jugoso de un buen Cebiche Mixto.",LINKIMAGEN:"falta",NOMBRE:"LECHE DE TIGRE POWER",CATEGORIA:"1",PRECIO:"22"},
-        //     {ID:"4",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"2",PRECIO:"24"},
-        //     {ID:"5",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"3",PRECIO:"24"},
-        //     {ID:"6",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"4",PRECIO:"24"},
-        //     {ID:"7",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"5",PRECIO:"24"},
-        //     {ID:"42",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"6",PRECIO:"24"},
-        //     {ID:"44",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"7",PRECIO:"24"},
-        //     {ID:"54",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"8",PRECIO:"24"},
-        //     {ID:"47",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"9",PRECIO:"24"},
-        //     {ID:"48",DESCRIPCION:"Cebiche jugoso acompa\u00f1ado con chicharr\u00f3n de pota.",LINKIMAGEN:"https:\/\/drive.google.com\/file\/d\/1aRlRe0YCt3mTgC4i9MF_eOYfvVJ_nhbQ\/view?usp=drive_link",NOMBRE:"LECHE DE TIGRE CROCANTE",CATEGORIA:"3",PRECIO:"24"}
-            
-        // ]
-        return JsonDePlatos;
-
-    } catch (error) {
-        console.log(error);
-    }
-
+    const respuesta = await fetch('/api/productos');
+    if(!respuesta.ok) throw new Error(`La API respondió ${respuesta.status}`);
+    return respuesta.json();
 }
-async function obtenerPlatosDeAPI(){
-    try {
-        platosTotalObject = await consultarAPI();
-        
-    } catch (error) {
-        console.log(error);
-    }
-    
-}
+
 async function main() {
     const pantallaCarga = document.getElementById('pantalla-carga');
-    await obtenerPlatosDeAPI();
+
+    try {
+        platosTotalObject = await consultarAPI();
+    } catch (error) {
+        console.error(error);
+        mostrarErrorCarta();
+    }
 
     setTimeout(() => {
         pantallaCarga.style.display = 'none';
-      }, 1500);
+    }, 600);
+
+    if(!platosTotalObject) return;
 
     iniciarApp();
     window.addEventListener('scroll',scrollVentana);
-}   
+}
+
+function mostrarErrorCarta(){
+    const mensaje = document.createElement('P');
+        mensaje.classList.add('error-carta');
+        mensaje.textContent = 'No pudimos cargar la carta. Inténtalo de nuevo en unos minutos.';
+    carta.appendChild(mensaje);
+}
 
 main();
+
+//* UTILIDADES
+function formatearPrecio(valor){
+    return Number(valor).toFixed(2);
+}
+
+// Devuelve solo los extras elegidos, por ejemplo: "Ají x1, Chifles x2"
+function listarExtras(extras){
+    return Object.entries(extras || {})
+        .filter(([, cantidad]) => Number(cantidad) > 0)
+        .map(([nombre, cantidad]) => `${nombre.trim()} x${cantidad}`)
+        .join(', ');
+}
+
+//* IMAGENES
+const IMAGEN_POR_DEFECTO = 'build/img/piscis-logo2.png';
+
+const FOTOS_PLATOS = [
+    'Almejas Acebichadas (1_2 doc.)', 'Causa Acebichada', 'Causa Mar y Tierra',
+    'Cebiche Clásico', 'Cebiche Guerrero', 'Cebiche Hawaiano', 'Cebiche Mixto',
+    'Cebiche de Conchas Negras', 'Cebiche de Mariscos', 'Cebiche de Pescado',
+    'Cebiche sin Ají', 'Chicharron Mixto', 'Chicharrón de pescado', 'Chicharrón de pollo',
+    'Conchitas a la Parmesana', 'Conchitas al natural (1_2 doc.)', 'El Cebiche de Javier',
+    'Festival de Causas', 'Leche de Pantera', 'Leche de Tigre Crocante',
+    'Leche de Tigre Power', 'Pulpo al Olivo', 'Tiradito Clásico', 'Tiradito a Dos Ajíes'
+];
+
+const fotosLocales = {
+    'pisco sour': 'build/img/fotos-bebidas/piscoSour.png',
+    'manzanilla': 'build/img/fotos-bebidas/manzanilla.png',
+    'maracuya': 'build/img/fotos-bebidas/maracuya.png',
+    'pilsen 350ml': 'build/img/fotos-bebidas/pilsen.png'
+};
+for(const foto of FOTOS_PLATOS){
+    fotosLocales[normalizarNombre(foto)] = `build/img/svgs-platos/${encodeURIComponent(foto)}.svg`;
+}
+
+// Quita tildes, mayusculas y simbolos para comparar nombres
+function normalizarNombre(nombre){
+    return nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Prioridad: foto del proyecto, luego Google Drive y por ultimo el logo
+function obtenerImagen(nombre, link){
+    const fotoLocal = fotosLocales[normalizarNombre(nombre)];
+    if(fotoLocal) return fotoLocal;
+
+    const drive = `${link}`.match(/\/file\/d\/(.*?)\/view/);
+    if(drive) return `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w600`;
+
+    return IMAGEN_POR_DEFECTO;
+}
+
+function crearImagen(nombre, link){
+    const img = document.createElement('IMG');
+        img.loading = 'lazy';
+        img.alt = nombre;
+        img.addEventListener('error', ()=>{ img.src = IMAGEN_POR_DEFECTO; }, { once: true });
+        img.src = obtenerImagen(nombre, link);
+    return img;
+}
 
 let cuadroCarrito = document.getElementById('contenido-carrito');
 let infoPedido = document.getElementById('info-pedido');
@@ -150,7 +197,7 @@ function contenidoCarrito(){
     
     let total=document.createElement('P')
         total.classList.add('precioTotal');
-        total.innerHTML = precioTotal;
+        total.innerHTML = formatearPrecio(precioTotal);
     infoPedido.appendChild(total);
 
     let mensajeVacio = document.createElement('DIV')
@@ -182,19 +229,11 @@ function agregarPlatoAlCarrito(objeto, id){
         cantidad.classList.add('cantidadPlato')
         cantidad.textContent = objeto.cantidad;
 
-    if(objeto.extra){
-        nombre.innerHTML = `${objeto.nombre} <br>(
-        Aji: ${objeto.extra["Aji "]},
-        Cancha:${objeto.extra["Cancha "]},
-        Chifles:${objeto.extra["Chifles "]},
-        Limon:${objeto.extra["Limon "]} )`;    
-    }else{
-        nombre.innerHTML = objeto.nombre;
-    }
+    const extras = listarExtras(objeto.extra);
+    nombre.innerHTML = extras ? `${objeto.nombre} <br>(${extras})` : objeto.nombre;
 
     let precio = document.createElement('P');
-        precio.innerHTML = (Number(objeto.precio) * objeto.cantidad).toFixed(1);
-        
+        precio.innerHTML = formatearPrecio(objeto.precio * objeto.cantidad);
 
     let botonEliminarPlato = document.createElement('I');
         botonEliminarPlato.classList.add('botonEliminarPlato');
@@ -290,8 +329,6 @@ function cambiarBebidasPlatos(){
         let navBebidas = document.getElementById('nav-bebidas');
         let navPlatos = document.getElementById('nav-platos');
 
-        setearInactivo(recomendados)
-
         if(navBebidas.classList.contains('inactivo')){ 
             //se activara nav de bebidas
             borrarSub();
@@ -302,9 +339,7 @@ function cambiarBebidasPlatos(){
             navPlatos.classList.add('inactivo');
 
             // se activaran los recomendados de Platos:
-            for(let i=0; i<4; i++){
-                recomendados[i].classList.remove('inactivo')
-            }
+            mostrarRecomendados('platos');
         }else{
             //se activara nav de platos
             borrarSub();
@@ -315,9 +350,7 @@ function cambiarBebidasPlatos(){
             navPlatos.classList.remove('inactivo')
 
             // se activaran los recomendados de Bebidas:
-            for(let i=4; i<8; i++){
-                recomendados[i].classList.remove('inactivo')
-            }
+            mostrarRecomendados('bebidas');
         }
         window.scrollTo({
             top: 350,
@@ -356,44 +389,20 @@ function botones_borrar(){
     botonesBorrar.forEach((botonBorrar)=>{
         botonBorrar.addEventListener('click', ()=>{
             
-            let idAeliminar = botonBorrar.parentNode.id;
-            let platoABorrar = botonBorrar.parentNode
-            let nombre = platoABorrar.firstChild.textContent;
-            let contieneExtras = false;
-            let timeDelay = 1100;
-            if( nombre.includes("Aji") || nombre.includes("Cancha") || nombre.includes("Chifles") || nombre.includes("Limon")){
-                contieneExtras = true;
-            }
+            const platoABorrar = botonBorrar.parentNode;
+            const indice = arregloDePlatosStorage.findIndex(plato => String(plato.id) === platoABorrar.id);
+            if(indice === -1) return;
 
-            if(contieneExtras){
-                for (let i = 0; i < arregloDePlatosStorage.length; i++) {
-                    const plato = arregloDePlatosStorage[i];
-                    if(plato.id == idAeliminar && plato.modificado == true){
-                        if(plato.cantidad == 1){
-                            arregloDePlatosStorage.splice(i,1);
-                            botonBorrar.parentNode.classList.add('animacionBorrar')
-                        }else{
-                            plato.cantidad--;
-                            timeDelay = 0;
-                        }
-                    }
-                }
+            let timeDelay = 0;
+            if(arregloDePlatosStorage[indice].cantidad == 1){
+                arregloDePlatosStorage.splice(indice,1);
+                platoABorrar.classList.add('animacionBorrar');
+                timeDelay = 1100;
             }else{
-                for (let i = 0; i < arregloDePlatosStorage.length; i++) {
-                    const plato = arregloDePlatosStorage[i];
-                    if(plato.id == idAeliminar && plato.modificado == false){
-                        if(plato.cantidad == 1){
-                            arregloDePlatosStorage.splice(i,1);
-                            botonBorrar.parentNode.classList.add('animacionBorrar')
-
-                        }else{
-                            plato.cantidad--;
-                            timeDelay = 0;
-                        }
-                    }
-                }
+                arregloDePlatosStorage[indice].cantidad--;
             }
-            
+            cantidadEnCarrito();
+
             sessionStorage.setItem('Platos',JSON.stringify(arregloDePlatosStorage))
             setTimeout(() => {
                 contenidoCarrito();
@@ -480,21 +489,19 @@ function borrarSlides(){
     }
 }
 
-function generarRecomendados( seccion ){
-    let tituloRecomendados;
-    // let recomendados = document.querySelector(".lista-recomendados");
+function mostrarRecomendados(seccion){
+    for(const recomendado of document.querySelectorAll('.recomendado')){
+        recomendado.classList.toggle('inactivo', recomendado.dataset.seccion != seccion);
+    }
+}
 
+function generarRecomendados( seccion ){
     let cat = ['1','3','2','4','6','7','8','9'];
-    for(let i=0; i<8; i++){
-        let recomendado = crearRecomendado( cat[i], platosTotalObject );
-        recomendados.appendChild(recomendado);
-        setearInactivo(recomendados.children)
+    for(const categoria of cat){
+        let recomendado = crearRecomendado( categoria, platosTotalObject );
+        if(recomendado) recomendados.appendChild(recomendado);
     }
-    if(seccion == 'bebidas'){
-        for(let i=4; i<8; i++){
-            recomendados.children[i].classList.remove('inactivo')
-        }
-    }
+    mostrarRecomendados(seccion);
 
     return recomendados;
 }
@@ -509,6 +516,8 @@ function crearRecomendado( categoria, arregloObjetos){
         }
     }
 
+    if(!recomendadoACrear) return null; // categoria sin productos
+
     let tipo;
     if(recomendadoACrear.CATEGORIA == '6') tipo = 'BAR';
     if(recomendadoACrear.CATEGORIA == '7') tipo = 'INFUSIONES';
@@ -516,13 +525,14 @@ function crearRecomendado( categoria, arregloObjetos){
     if(recomendadoACrear.CATEGORIA == '9') tipo = 'CERVEZAS';
 
     if(recomendadoACrear.CATEGORIA == '1') tipo = 'ENTRADAS';
-    if(recomendadoACrear.CATEGORIA == '3') tipo = 'PERU';
+    if(recomendadoACrear.CATEGORIA == '3') tipo = 'PERÚ';
     if(recomendadoACrear.CATEGORIA == '2') tipo = 'KIDS';
     if(recomendadoACrear.CATEGORIA == '4') tipo = 'AUTOR';
 
     
     let recomendado = document.createElement('DIV');
         recomendado.classList.add('recomendado');
+        recomendado.dataset.seccion = Number(categoria) >= 6 ? 'bebidas' : 'platos';
 
     let titulo = document.createElement('H3');
         titulo.classList.add("titulo-recomendado");
@@ -531,10 +541,8 @@ function crearRecomendado( categoria, arregloObjetos){
     let cuadro = document.createElement('DIV'); 
         cuadro.classList.add('cuadro-recomendado');
 
-    let img = document.createElement('IMG');
-        src = `https://www.artenatur.com/wp-content/uploads/2017/02/proximamente.png`;
-        img.setAttribute(`src`,src);  
-    
+    let img = crearImagen(recomendadoACrear.NOMBRE, recomendadoACrear.LINKIMAGEN);
+
     let descripcion = document.createElement('DIV');
         descripcion.classList.add('descripcion-recomendado');   
         descripcion.id = recomendadoACrear.ID;
@@ -546,13 +554,13 @@ function crearRecomendado( categoria, arregloObjetos){
     let p = document.createElement('P');
         p.classList.add('precio');
         p.classList.add('precio--recomendado');
-        p.textContent= `${recomendadoACrear.PRECIO}` ;   
+        p.textContent= formatearPrecio(recomendadoACrear.PRECIO);   
     
     let button = document.createElement('BUTTON');
         button.classList.add('boton');
         button.classList.add('boton--agregar');
         button.classList.add('boton__agregar--recomendado');
-        button.textContent= 'Add';
+        button.textContent= 'Agregar';
 
     descripcion.appendChild(h3);
     descripcion.appendChild(p);
@@ -571,10 +579,8 @@ function crearRecomendado( categoria, arregloObjetos){
 let cuadroModificarPlato = document.querySelector(".cuadroModPlato");
 
 let idPlatoMod = 1;
-if(arregloDePlatosStorage != "[]"){
-    for(const plato of arregloDePlatosStorage){
-        if(plato.modificado == true) idPlatoMod++;
-    }
+for(const plato of arregloDePlatosStorage){
+    if(plato.modificado) idPlatoMod = Math.max(idPlatoMod, Number(plato.id.replace('MOD','')) + 1);
 }
 
 function botonAddPlatoMod(){
@@ -711,7 +717,7 @@ function actualizarPrecioNuevo( precioDelExtra ){
     let elementoPrecioModificado = document.querySelector(".precioMod");
     let precioModificado= parseFloat(elementoPrecioModificado.textContent)
 
-    elementoPrecioModificado.textContent = precioModificado + precioDelExtra;
+    elementoPrecioModificado.textContent = formatearPrecio(precioModificado + precioDelExtra);
 }
 
 //FUNCIONES 
@@ -854,25 +860,7 @@ function crearPlato(nombre, precio, descripcion, photo, categoria, idPlato){
     const fotoPlato = document.createElement('DIV');
     fotoPlato.classList.add('foto-plato');
     
-    const imgPlato = document.createElement('IMG');
-    //const src = `build/img/svgs-platos/${photo}.svg`;
-    const link = `${photo}`;
-    //console.log(link);
-    var regex = /\/file\/d\/(.*?)\/view/;
-    let match = link.match(regex);
-    let id;
-    let src ;
-    // Verifica si hay una coincidencia y si hay una captura
-    if (match && match[1]) {
-        id = match[1];
-        src = `http://drive.google.com/uc?export=view&id=${id}`;
-    } else {
-        id = "";
-        src = `https://www.artenatur.com/wp-content/uploads/2017/02/proximamente.png`;
-    }
-    
-    imgPlato.setAttribute(`src`,src);
-    
+    const imgPlato = crearImagen(nombre, photo);
     fotoPlato.appendChild(imgPlato);
     //-----FIN IMAGEN DE PLATO
     
@@ -901,12 +889,12 @@ function crearPlato(nombre, precio, descripcion, photo, categoria, idPlato){
             boton_agregar.classList.add('boton');
             boton_agregar.classList.add('boton--agregar');
             boton_agregar.classList.add('boton--agregar--plato');
-            boton_agregar.innerHTML = `Add`;
+            boton_agregar.innerHTML = `Agregar`;
     
             const boton_personalizar = document.createElement('BUTTON');
             boton_personalizar.classList.add('boton');
             boton_personalizar.classList.add('boton--personalizar');
-            boton_personalizar.innerHTML = `Mod`;
+            boton_personalizar.innerHTML = `Extras`;
     
             divToOrder.appendChild(boton_agregar);
             const categoriaDeBebidas = [6,7,8,9];
@@ -918,7 +906,7 @@ function crearPlato(nombre, precio, descripcion, photo, categoria, idPlato){
         const precioPlato = document.createElement('P');
         precioPlato.classList.add('precio');
         precioPlato.classList.add('precio--plato');
-        precioPlato.innerHTML= `${precio}`;
+        precioPlato.innerHTML= formatearPrecio(precio);
     
         divSeparar.appendChild(divToOrder);
         divSeparar.appendChild(precioPlato);
@@ -1025,37 +1013,37 @@ function solicitarDatos(){
     
 }
 
+function mostrarErrorFormulario(texto){
+    const alertaRoja = document.getElementById("errorForm");
+    alertaRoja.querySelector('p').textContent = texto;
+    alertaRoja.classList.remove("inactivo");
+    setTimeout(() => alertaRoja.classList.add("inactivo"), 2500);
+}
+
 function validarDatos(){
-    let alertaRoja = document.getElementById("errorForm")
-    let alertaVerde = document.querySelector(".alerta--verde")
+    const campos = ['nombre', 'telefono', 'distrito', 'direccion', 'metodoPago'];
+    const info = campos.map(id => document.getElementById(id).value.trim());
 
-    let datos = document.getElementById("nombre").value;
-    let telefono = document.getElementById("telefono").value;
-    let distrito = document.getElementById("distrito").value;
-    let direccion = document.getElementById("direccion").value;
-    let pago = document.getElementById("metodoPago").value;
-
-    let info = [datos, telefono, distrito, direccion, pago];
-    if( datos && telefono && distrito && direccion && pago ){
-        alertaVerde.classList.toggle("inactivo");
-        
-        setTimeout(() => {
-            alertaVerde.classList.toggle("inactivo")
-          }, 1500);
-        setTimeout(() => {
-            enviarOrdenPorWhatsApp(info);
-            const formDatos = document.querySelector(".formulario__datos");
-            formDatos.classList.toggle("inactivo");
-        }, 2000);
-        
-    }else{
-        alertaRoja.classList.toggle("inactivo");
-        
-        setTimeout(() => {
-            alertaRoja.classList.toggle("inactivo")
-          }, 2500);
+    if(info.some(dato => !dato)){
+        mostrarErrorFormulario('Completa todos los datos');
+        return;
+    }
+    if(!/^\d{9}$/.test(info[1])){
+        mostrarErrorFormulario('El teléfono debe tener 9 dígitos');
+        return;
     }
 
+    const alertaVerde = document.querySelector(".alerta--verde");
+    const botonConfirmar = document.querySelector(".boton__confirmar");
+    botonConfirmar.disabled = true; // evita enviar el pedido dos veces
+    alertaVerde.classList.remove("inactivo");
+
+    setTimeout(() => {
+        enviarOrdenPorWhatsApp(info);
+        alertaVerde.classList.add("inactivo");
+        botonConfirmar.disabled = false;
+        document.querySelector(".formulario__datos").classList.add("inactivo");
+    }, 1500);
 }
 
 function enviarOrdenPorWhatsApp( info ) {
@@ -1065,7 +1053,7 @@ function enviarOrdenPorWhatsApp( info ) {
     // Construye el mensaje 
     const mensajeWhatsApp = construirMensajeWhatsApp(orden, info);
 
-    const numeroWhatsApp = '+51975384320';
+    const numeroWhatsApp = '51975384320';
     const urlWhatsApp = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensajeWhatsApp)}`;
 
     window.open(urlWhatsApp, '_blank');
@@ -1101,29 +1089,25 @@ function convertirATipoOracion(oracion) {
 
 // Esta función construye el mensaje de la orden para WhatsApp
 function construirMensajeWhatsApp(orden, info) {
-    let mensaje = '¡Hola Quiero realizar la siguiente orden:\n';
+    let mensaje = '¡Hola! Quiero realizar la siguiente orden:\n';
 
     orden.forEach((plato, index) => {
-        mensaje += `${index + 1}. ${convertirATipoOracion(plato.nombre)} (${plato.cantidad}ud.) - S/.${plato.precio}\n`;
+        const subtotal = formatearPrecio(plato.precio * plato.cantidad);
+        mensaje += `${index + 1}. ${convertirATipoOracion(plato.nombre)} (${plato.cantidad} ud.) - S/ ${subtotal}\n`;
 
-        if (plato.extra) {
-            mensaje += 'Extras:\n';
-            for (const extra in plato.extra) {
-                mensaje += `- ${extra}: ${plato.extra[extra]}\n`;
-            }
-        }
+        const extras = listarExtras(plato.extra);
+        if (extras) mensaje += `   Extras: ${extras}\n`;
     });
     // Calcula el total de la orden
     const total = orden.reduce((acc, plato) => acc + parseFloat(plato.precio) * plato.cantidad, 0);
 
-    mensaje += `\nTotal: ${total.toFixed(2)}`; // Muestra el total en el mensaje
-    mensaje += `\nDatos Para Envio:`
+    mensaje += `\nTotal: S/ ${formatearPrecio(total)}\n`;
+    mensaje += `\nDatos para el envío:`
     mensaje += `\n- Nombre: ${info[0]}`
-    mensaje += `\n- Telefono: ${info[1]}`
-    mensaje += `\n- Distrito:${info[2]}, `
-    mensaje += `\n- Direccion:${info[3]}.`
-    mensaje += `\n- Pagare por ${info[4]}.`
-                ;
+    mensaje += `\n- Teléfono: ${info[1]}`
+    mensaje += `\n- Distrito: ${info[2]}`
+    mensaje += `\n- Dirección: ${info[3]}`
+    mensaje += `\n- Método de pago: ${info[4]}`
     return mensaje;
 }
 
